@@ -18,7 +18,7 @@ from .json import JsonLoader, JsonWriter
 from metrics_pipeline.core.utils.common_asserts import check_type
 from metrics_pipeline.core.utils.visual_iterator import VisualIterator
 
-
+DefaultFactory = tp.Callable[["StructureFile[tp.Any]"], tp.Iterator[tp.Any]]
 S = tp.TypeVar("S", bound=Structure)
 
 
@@ -44,7 +44,7 @@ class StructureFile(tp.Generic[S]):
 
     # NOTE: '_file_optional_keys' MUST be a dict mapping optional keys to callables returning
     # a default iterator suitable for this key for '_get_optional_key_default()' to work properly
-    _file_optional_keys: dict[str, Callable[[tpe.Self], tp.Iterator[tp.Any]]] = {
+    _file_optional_keys: dict[str, DefaultFactory] = {
         "charge": lambda self: itt.repeat(0.0, self.length), # Fastest, for immutable defaults
         "properties": lambda self: iter({} for _ in range(self.length)), # mutable defaults
         "site_properties": lambda self: iter( # site-wise attribute defaults
@@ -79,7 +79,7 @@ class StructureFile(tp.Generic[S]):
             Defaults to False.
 
         float_prec: FloatPrecision | str | int
-            What level of precision to apply to lattice parameterss and site positions
+            What level of precision to apply to lattice parameters and site positions
             values when writing structure data into a file:
             - 'low' or 4: rounds to 4 decimal places
             (0.01 pm for lengths and positions, 1e-4 degree for angles);
@@ -224,7 +224,7 @@ class StructureFile(tp.Generic[S]):
         dct = _uncompress_struct_dict(
             {k: self._data[k][index] for k in self.file_active_keys}
         )
-        return Structure.from_dict(dct)
+        return tp.cast(S, Structure.from_dict(dct))
 
     def _check_data_lengths(self, data: dict[str, list[tp.Any]] | None = None) -> int:
         """

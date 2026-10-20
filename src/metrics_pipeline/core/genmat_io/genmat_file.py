@@ -12,17 +12,14 @@ import itertools as itt
 from pymatgen.core import Structure
 
 from .structure_file import (
-    StructureFile, _parse_dict_keys,
+    StructureFile, DefaultFactory, _parse_dict_keys,
     _compress_struct_dict, _uncompress_struct_dict
 )
 from metrics_pipeline.core.utils.genmat_data import GenMatStructure
 from metrics_pipeline.core.utils.spg_data import Spacegroup
 
 
-G = tp.TypeVar("G", bound=GenMatStructure)
-
-
-class GenMatFile(StructureFile[G]):
+class GenMatFile(StructureFile[GenMatStructure]):
     """
     I/O class to load and write JSON files containing structure data for the GenMat library.
     """
@@ -45,14 +42,15 @@ class GenMatFile(StructureFile[G]):
     _file_mandatory_keys: tuple[str, ...] = (
         _genmat_mandatory_keys + StructureFile._file_mandatory_keys
     )
-    _file_optional_keys: dict[str, Callable[[tpe.Self], tp.Iterator[tp.Any]]] = {
+    _file_optional_keys: dict[str, DefaultFactory] = {
+        **StructureFile._file_optional_keys,
         "special_keys": lambda self: iter({} for _ in range(self.length)),
         "spacegroup": lambda self: iter(Spacegroup(0) for _ in range(self.length)),
         "energy": lambda self: itt.repeat(None, self.length),
         "energy_above_hull": lambda self: itt.repeat(None, self.length)
-    } | StructureFile._file_optional_keys
+    }
 
-    def _build_structure(self, index: int) -> G:
+    def _build_structure(self, index: int) -> GenMatStructure:
         """Use data at given index to build corresponding GenMatStructure."""
         dct = _uncompress_struct_dict(
             {k: self._data[k][index] for k in self.file_active_keys}
