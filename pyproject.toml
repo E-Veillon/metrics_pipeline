@@ -1,6 +1,6 @@
 [project]
 name = "metrics-pipeline"
-version = "5.0.0"
+version = "5.0.1"
 description = "Screening pipeline for metrics evaluation in Generative AI for materials"
 authors = [
     { name = "Elohan Veillon", email = "elohan.veillon@gmail.com" },
@@ -9,7 +9,7 @@ authors = [
 requires-python = ">=3.11,<4.0"
 readme = "README.md"
 dependencies = [
-    "pymatgen>=2023.10.11",
+    "pymatgen>=2026.5.4,<2026.6.0",
     "spglib>=2.0.0",
     "torch~=2.3.0",
     "torch-cluster==1.6.3+pt23cpu",
