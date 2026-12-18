@@ -6,14 +6,24 @@ Whatever the processing done to the data before and after passing it to the mode
 
 # Installation
 
-We recommend using poetry to install dependencies.
-Install poetry from PyPI:
+First clone this project on your machine:
 ```bash
-pip install poetry
+git clone https://gitlab.univ-artois.fr/genmat/screening-pipeline.git
 ```
-Make it create a virtual environment using provided pyproject.toml once positionned in this directory:
+
+## Dependecies
+
+This project is managed with `uv`. To install it:
 ```bash
-poetry install
+curl -LsSf https://astral.sh/uv/install.sh | sh
+```
+or with `pip`:
+```bash
+pip install uv
+```
+Then create the virtual environment when placed at the project root:
+```bash
+uv sync
 ```
 
 # Usual workflow to evaluate metrics

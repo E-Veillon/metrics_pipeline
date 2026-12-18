@@ -2,7 +2,6 @@
 __pycache__
 data
 dist
-poetry.lock
 *.cif
 *.txt
 *.swp
